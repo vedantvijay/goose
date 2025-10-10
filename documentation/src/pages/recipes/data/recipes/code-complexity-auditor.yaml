@@ -1,0 +1,100 @@
+version: "1.0.0"
+title: Code Complexity Auditor
+author:
+  contact: vedantvijay
+description: |
+  Automatically analyzes your project's source code to detect complex, hard-to-maintain functions and classes.
+  The Code Complexity Auditor identifies cyclomatic complexity, nesting depth, and common code smells across
+  multiple programming languages, highlighting areas that may require refactoring. It produces a structured
+  Markdown report that lists functions, their complexity scores, and actionable recommendations for simplification.
+  Ideal for developers, teams, or open-source contributors, it helps maintain clean, readable, and maintainable
+  codebases. Whether reviewing legacy code or onboarding new team members, this tool provides clear insights into
+  code health efficiently.
+
+activities:
+  - Scan all project directories recursively to locate source code files in supported languages
+  - Examine each function, method, and class to compute cyclomatic complexity and nesting depth
+  - Flag high-complexity or deeply nested functions and detect code smells like long methods, duplicated logic, or excessive branching
+  - Compile results into a structured report categorized by file and function
+  - Include recommendations for simplification or refactoring
+
+instructions: |
+  Begin by recursively traversing the project directory to identify and catalog source code files in the requested language scope.
+  Detect each file’s language based on file extensions and language-specific patterns.
+  Support multiple languages including Python (.py), JavaScript (.js, .jsx, .ts, .tsx), Java (.java), C++ (.cpp, .cc, .h),
+  Ruby (.rb), Go (.go), PHP (.php), and others as appropriate.
+
+  For each identified source file, perform a comprehensive static analysis by parsing the code structure to locate all
+  functions, methods, class definitions, and other executable code units. Use language-specific parsing techniques to
+  accurately identify code boundaries and logical structures. For each code unit discovered, calculate the following metrics:
+
+  1. Cyclomatic Complexity: Start each function or method at 1. Add 1 for each if or else-if,
+  loop, non-default switch case, catch or except handler, ternary conditional, and short-circuit
+  logical operator in that function. Do not add points for a plain else, default case, try,
+  or finally. Exclude decisions inside nested functions from the enclosing function's score;
+  score those functions separately. Apply these rules consistently across languages, explain
+  any language-specific ambiguity, and report estimates when an exact count cannot be verified.
+  Cyclomatic complexity is an unbounded count, not a 0–100 rating.
+
+  2. Nesting Depth: Measure the maximum level of nested control structures within each function. Deep nesting indicates
+  code that may be difficult to understand and maintain.
+
+  3. Function Length: Count the total lines of code and number of statements within each function to identify excessively
+  long methods that should be refactored.
+
+  4. Code Smells: Detect patterns such as duplicated code blocks, excessive parameter lists, long conditional chains, and
+  repeated logic that suggests opportunities for abstraction.
+
+  Flag functions whose cyclomatic complexity exceeds the requested threshold, nesting depth exceeds 4,
+  or length exceeds 50 lines. Report these thresholds and distinguish measured values from estimates.
+
+  Generate a comprehensive Markdown report structured hierarchically by file path, then by function or class name. For
+  each flagged code unit, include the function name, starting line number, all calculated metrics, identified issues, and
+  specific, actionable recommendations for improvement. Prioritize the report by displaying the most complex and problematic
+  functions first, enabling developers to focus on the highest-impact refactoring opportunities.
+
+  Provide concrete refactoring suggestions such as extracting helper functions, reducing conditional nesting through early
+  returns or guard clauses, replacing complex conditionals with polymorphism or strategy patterns, and breaking large
+  functions into smaller, single-responsibility methods. Include a summary table and overview section highlighting overall
+  code health statistics and the most critical areas requiring immediate attention.
+
+  Output the complete report to the specified file name without modifying any original source code files.
+
+parameters:
+  - key: output_file
+    input_type: string
+    requirement: optional
+    default: "complexity-report.md"
+    description: "Name of the output report file"
+  - key: language
+    input_type: string
+    requirement: optional
+    default: "auto"
+    description: "Programming language to analyze (auto-detect if not specified)"
+  - key: threshold
+    input_type: string
+    requirement: optional
+    default: 10
+    description: "Cyclomatic complexity threshold for flagging functions"
+
+settings:
+  temperature: 0.1
+
+extensions:
+  - type: builtin
+    name: developer
+    display_name: Developer
+    timeout: 300
+    bundled: true
+
+prompt: |
+  Analyze the source code in the current project directory using the instructions above.
+  {% if language == "auto" %}
+  Detect and analyze source files across the programming languages present in the project.
+  {% else %}
+  Analyze only source files belonging to {{ language }}.
+  {% endif %}
+
+  Use {{ threshold }} as the cyclomatic complexity threshold and save the Markdown report
+  to {{ output_file }}. Analyze actual code only; identify files or metrics you could not
+  inspect instead of assuming complete coverage. Do not modify source files.
